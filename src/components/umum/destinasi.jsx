@@ -1,11 +1,28 @@
+import { useState } from "react";
 import { dataTujuan } from "../../data/isi.js";
 import JudulBagian from "./judulbagian.jsx";
 
 function KotakTujuan({ data, ukuran }) {
   const slug = data.nama.toLowerCase().replace(/\s+/g, "-");
+  const [gayaTilt, setGayaTilt] = useState("");
+
+  function gerakCursor(e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    const rotY = (x * 12).toFixed(2);
+    const rotX = (-y * 12).toFixed(2);
+    setGayaTilt(`perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg)`);
+  }
 
   return (
-    <a href={`#/destinations-details?place=${slug}`} className={"tujuan-kotak " + ukuran}>
+    <a
+      href={`#/destinations-details?place=${slug}`}
+      className={"tujuan-kotak " + ukuran}
+      style={gayaTilt ? { transform: gayaTilt } : undefined}
+      onMouseMove={gerakCursor}
+      onMouseLeave={() => setGayaTilt("")}
+    >
       <span className="tujuan-latar" style={{ backgroundImage: `url("${data.foto}"), ${data.warna}` }} />
       <span className="tujuan-nama">{data.nama}</span>
     </a>
